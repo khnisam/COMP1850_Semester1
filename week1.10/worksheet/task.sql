@@ -12,10 +12,10 @@ ORDER BY COUNT(trips.trip_id) DESC;
 
 -- W2
 
-SELECT members.last_name, members.first_name, COUNT(trips.trip_id) 
+SELECT members.first_name, members.last_name, COUNT(trips.trip_id) 
 FROM members JOIN trips
 ON members.member_id = trips.member_id
-GROUP BY members.last_name
+GROUP BY members.first_name
 HAVING COUNT(trips.trip_id) > 10
 ORDER BY COUNT(trips.trip_id) DESC, members.last_name ASC;
 
@@ -33,10 +33,11 @@ ORDER BY trips.duration_mins DESC;
 -- W4
 
 SELECT stations.name, COUNT(trips.start_time)
-FROM trips
-JOIN stations ON trips.start_station = stations.station_id
+FROM stations
+JOIN trips ON trips.start_station = stations.station_id
+WHERE trips.start_time LIKE '2026-11-%'
 GROUP BY stations.name
-HAVING trips.start_time LIKE '2026-11-%' AND COUNT(trips.start_time) > 5
+HAVING COUNT(trips.start_time) > 5
 ORDER BY COUNT(trips.start_time) DESC, stations.name ASC;
 
 
@@ -50,3 +51,6 @@ WHERE bikes.bike_type = 'electric'
 GROUP BY members.last_name
 HAVING ROUND(SUM(trips.cost),2) > 50
 ORDER BY ROUND(SUM(trips.cost),2) DESC;
+
+
+
