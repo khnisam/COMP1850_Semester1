@@ -14,3 +14,6 @@ print(response.status_code)   # HTTP response
 content = response.json()   # JSON data
 
 print(content)
+
+response = httpx.get('https://dummyjson.com/products/search?q=apple')
+print(response.json()["total"])
