@@ -38,7 +38,19 @@ def busiest_restaurants(conn):
 
     Shows each restaurant's name and number of orders, busiest first.
     """
-    print("Not written yet.")
+
+    query = """
+        SELECT restaurants.name ,COUNT(orders.order_id) AS total_orders
+        FROM restaurants JOIN orders ON restaurants.restaurant_id = orders.restaurant_id
+        GROUP BY restaurants.name
+        ORDER BY total_orders DESC LIMIT 5;
+
+    """
+    rows = conn.execute(query).fetchall()
+
+    print(f"{len(rows)} restaurant(s) with the most orders:")
+    for name, total_orders in rows:
+        print(f"  {name}  {total_orders}") # :>4 is a formatter which makes sure the id is always padded to 4 wide - useful for displaying IDs :)
 
 
 def orders_waiting_for_a_driver(conn):
@@ -47,7 +59,23 @@ def orders_waiting_for_a_driver(conn):
     Shows the order ID, the restaurant's name and the order time, oldest
     first, so the longest-waiting orders are at the top.
     """
-    print("Not written yet.")
+
+    query = """
+        SELECT orders.order_id, restaurants.name, orders.order_time 
+        FROM orders LEFT JOIN restaurants ON orders.restaurant_id = restaurants.restaurant_id
+        WHERE driver_id IS NULL
+        ORDER BY orders.order_time;
+    """
+    rows = conn.execute(query).fetchall()
+
+    if not rows:
+        print("Every order has a driver");
+        return
+
+    print(f"{len(rows)} orders(s) that don't have a driver yet:")
+    for order_id, name, order_time in rows:
+        print(f"  {order_id:>4}  {name}  {order_time}") # :>4 is a formatter which makes sure the id is always padded to 4 wide - useful for displaying IDs :)
+    
 
 
 def assign_driver(conn):
@@ -57,7 +85,40 @@ def assign_driver(conn):
     change. Confirms it worked. If the order or driver doesn't exist, tells
     the user instead of crashing.
     """
-    print("Not written yet.")
+
+
+    order_id = input("Please enter the order_id. ")
+    driver_id = input("Please enter the driver_id. ")
+    try:
+        order = int(order_id)
+        driver = int(driver_id)
+
+        query = "SELECT order_id, driver_id FROM orders WHERE order_id = ? AND driver_id = ?;"
+        rows = conn.execute(query, (order, driver))
+
+        if not rows:
+            print("No such order_id or driver_id.");
+            return
+
+        print(f"{len(rows)} driver_id and order_id")
+        for driver_id, order_id in rows:
+            print(f"  {driver_id:>3}  {order_id:>4}") # :>4 is a formatter which makes sure the id is always padded to 4 wide - useful for displaying IDs :)
+
+        updated_driver_id = input("Please enter the updated driver_id. ")
+        try:
+            newDriver = int(updated_driver_id)
+            update = "UPDATE orders SET driver_id WHERE driver_id = ?;"
+            conn.execute(update, (newDriver))
+            conn.commit
+            conn.close
+        except ValueError:
+            print("Error: that is not a valid data type. ")
+
+    except ValueError:
+        print("Error: that is not a valid data type. ")
+
+      
+    
 
 
 def mark_delivered(conn):

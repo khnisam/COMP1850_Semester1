@@ -22,3 +22,7 @@ PRAGMA foreign_keys = ON;
 
 -- Write your own below, test them out, then put them in your python!
 
+UPDATE orders
+SET driver_id = ?
+WHERE order_id = ?;
+
